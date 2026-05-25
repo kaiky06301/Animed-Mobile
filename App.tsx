@@ -14,6 +14,8 @@ import CuidadosScreen from './src/screens/CuidadosScreen';
 import RecompensasScreen from './src/screens/RecompensasScreen';
 import HistoricoScreen from './src/screens/HistoricoScreen';
 import PerfilScreen from './src/screens/PerfilScreen';
+import PlanosScreen from './src/screens/PlanosScreen';
+import ComunidadeScreen from './src/screens/ComunidadeScreen';
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -33,19 +35,23 @@ const tema = {
 const ICONES: Record<string, any> = {
   Home: 'home',
   Cuidados: 'medkit',
+  Comunidade: 'people',
   Recompensas: 'gift',
-  Historico: 'list',
   Perfil: 'person',
+};
+
+const headerCfg = {
+  headerStyle: { backgroundColor: cores.card },
+  headerTitleStyle: { color: cores.texto },
+  headerTintColor: cores.texto,
 };
 
 function Tabs() {
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
-        headerStyle: { backgroundColor: cores.card },
-        headerTitleStyle: { color: cores.texto },
-        headerTintColor: cores.texto,
-        tabBarStyle: { backgroundColor: cores.card, borderTopColor: cores.borda },
+        ...headerCfg,
+        tabBarStyle: { backgroundColor: cores.card, borderTopColor: cores.borda, height: 60, paddingBottom: 8, paddingTop: 6 },
         tabBarActiveTintColor: cores.primaria,
         tabBarInactiveTintColor: cores.textoSec,
         tabBarIcon: ({ color, size }) => (
@@ -55,8 +61,8 @@ function Tabs() {
     >
       <Tab.Screen name="Home" component={HomeScreen} options={{ title: 'Animed' }} />
       <Tab.Screen name="Cuidados" component={CuidadosScreen} />
+      <Tab.Screen name="Comunidade" component={ComunidadeScreen} />
       <Tab.Screen name="Recompensas" component={RecompensasScreen} />
-      <Tab.Screen name="Historico" component={HistoricoScreen} options={{ title: 'Histórico' }} />
       <Tab.Screen name="Perfil" component={PerfilScreen} />
     </Tab.Navigator>
   );
@@ -67,17 +73,11 @@ export default function App() {
     <SafeAreaProvider>
       <AnimedProvider>
         <NavigationContainer theme={tema}>
-          <Stack.Navigator>
+          <Stack.Navigator screenOptions={headerCfg}>
             <Stack.Screen name="Principal" component={Tabs} options={{ headerShown: false }} />
-            <Stack.Screen
-              name="CadastroPet"
-              component={CadastroPetScreen}
-              options={{
-                title: 'Cadastrar Pet',
-                headerStyle: { backgroundColor: cores.card },
-                headerTintColor: cores.texto,
-              }}
-            />
+            <Stack.Screen name="CadastroPet" component={CadastroPetScreen} options={{ title: 'Cadastrar Pet' }} />
+            <Stack.Screen name="Planos" component={PlanosScreen} options={{ title: 'Planos' }} />
+            <Stack.Screen name="Historico" component={HistoricoScreen} options={{ title: 'Histórico' }} />
           </Stack.Navigator>
           <StatusBar style="light" />
         </NavigationContainer>

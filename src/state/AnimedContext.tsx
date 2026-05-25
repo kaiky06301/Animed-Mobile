@@ -1,5 +1,5 @@
 // Estado global do Animed com persistencia em AsyncStorage.
-// Mantem o tutor, o pet cadastrado, os pontos e o historico de acoes.
+// Mantem o tutor, o plano, o pet, os pontos e o historico de acoes.
 import React, {
   createContext,
   useContext,
@@ -9,7 +9,9 @@ import React, {
 } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const CHAVE = '@animed_estado_v1';
+const CHAVE = '@animed_estado_v2';
+
+export type Plano = 'Gratuito' | 'Intermediário' | 'Premium';
 
 export type Pet = {
   nome: string;
@@ -30,6 +32,7 @@ export type Lancamento = {
 
 export type Estado = {
   tutorNome: string;
+  plano: Plano;
   pet: Pet | null;
   pontos: number;
   historico: Lancamento[];
@@ -37,6 +40,7 @@ export type Estado = {
 
 const ESTADO_INICIAL: Estado = {
   tutorNome: 'Tutor Animed',
+  plano: 'Gratuito',
   pet: null,
   pontos: 0,
   historico: [],
@@ -48,6 +52,7 @@ type ContextoAnimed = {
   salvarPet: (pet: Pet) => Promise<number>;
   registrarAcao: (tipo: string, pontos: number, descricao: string) => Promise<void>;
   comprar: (produtoNome: string, pontos: number) => Promise<void>;
+  escolherPlano: (plano: Plano) => Promise<void>;
   resetar: () => Promise<void>;
 };
 
@@ -71,9 +76,9 @@ export function AnimedProvider({ children }: { children: ReactNode }) {
     (async () => {
       try {
         const salvo = await AsyncStorage.getItem(CHAVE);
-        if (salvo) setEstado(JSON.parse(salvo));
+        if (salvo) setEstado({ ...ESTADO_INICIAL, ...JSON.parse(salvo) });
       } catch (e) {
-        // primeira execucao ou storage indisponivel: usa estado inicial
+        // primeira execucao ou storage indisponivel
       }
       setCarregando(false);
     })();
@@ -88,8 +93,6 @@ export function AnimedProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  // Salva o pet. Na 1a vez gera pontos de cadastro (+50) e bonus de perfil
-  // completo (+100). Retorna quantos pontos foram ganhos para feedback na UI.
   async function salvarPet(pet: Pet): Promise<number> {
     const primeiraVez = estado.pet === null;
     const novosLancamentos: Lancamento[] = [];
@@ -131,13 +134,17 @@ export function AnimedProvider({ children }: { children: ReactNode }) {
     });
   }
 
+  async function escolherPlano(plano: Plano) {
+    await persistir({ ...estado, plano });
+  }
+
   async function resetar() {
     await persistir(ESTADO_INICIAL);
   }
 
   return (
     <Ctx.Provider
-      value={{ estado, carregando, salvarPet, registrarAcao, comprar, resetar }}
+      value={{ estado, carregando, salvarPet, registrarAcao, comprar, escolherPlano, resetar }}
     >
       {children}
     </Ctx.Provider>
